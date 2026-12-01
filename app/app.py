@@ -58,7 +58,7 @@ EXAMPLE_SAMPLES = [
         "Tự động",
     ),
     (
-        "5. [VI không dấu] Cần chọn tay hoặc thử nhận diện",
+        "5. [VI không dấu] Nhận diện tự động (Auto ≥3 từ)",
         "thang oc cho nay ngu dot va mat day kinh khung cut khoi day ngay",
         "Tự động",
     ),
@@ -81,7 +81,8 @@ def main() -> None:
         "ℹ️ **Lưu ý định nghĩa nhãn & nhận diện ngôn ngữ:**\n"
         "- **English Model (`models/best_model.joblib`):** Nhãn `1` = *Racist / Sexist Hate Speech* (Phân biệt chủng tộc / giới tính).\n"
         "- **Vietnamese Model (`models/vi/best_vi_bin_a.joblib`):** Nhãn `1` = *Ngôn từ thù ghét / xúc phạm cá nhân hoặc nhóm* (theo chuẩn bộ dữ liệu **ViHSD — Luu et al., 2021**).\n"
-        "- ⚠️ *Tiếng Việt không dấu hoặc văn bản quá ngắn có thể bị nhận diện sai ngôn ngữ và dự đoán kém chính xác — khuyến nghị chọn ngôn ngữ thủ công trong trường hợp này.*"
+        "- ✅ *Tiếng Việt không dấu (từ 3 từ trở lên) giờ được nhận diện tự động và chuyển sang mô hình Tiếng Việt."
+        " Chỉ cần chọn ngôn ngữ thủ công nếu câu quá ngắn (<3 từ) hoặc không rõ ngôn ngữ.*"
     )
 
     try:
@@ -287,7 +288,7 @@ def main() -> None:
                 e2.metric("EN Test PR-AUC", f"{tm_en['pr_auc']:.4f}")
                 e3.metric("EN Threshold", f"{mc_en['best_threshold']:.3f}")
                 st.write(f"- **Mô hình chốt:** `{mc_en['model_name']}` | **ROC-AUC:** `{tm_en['roc_auc']:.4f}`")
-                st.write(f"- **Định nghĩa nhãn:** Phân biệt chủng tộc / giới tính (`0/1`).")
+                st.write("- **Định nghĩa nhãn:** Phân biệt chủng tộc / giới tính (`0/1`).")
 
             comp_en_path = PROJECT_ROOT / "reports" / "model_comparison.csv"
             if comp_en_path.exists():
@@ -296,7 +297,7 @@ def main() -> None:
 
             fig_en_test = PROJECT_ROOT / "reports" / "figures" / "P8_test_evaluation.png"
             if fig_en_test.exists():
-                st.image(str(fig_en_test), caption="Kết quả Đánh giá Tập Test Tiếng Anh ")
+                st.image(str(fig_en_test), caption="Kết quả Đánh giá Tập Test Tiếng Anh")
 
         with col_vi:
             st.markdown("### 🇻🇳 Mô hình 2: Tiếng Việt (ViHSD Hate / Offensive Speech)")
@@ -323,11 +324,12 @@ def main() -> None:
 
             fig_vi_test = PROJECT_ROOT / "reports" / "figures" / "V5_test_and_robustness.png"
             if fig_vi_test.exists():
-                st.image(str(fig_vi_test), caption="Kết quả Đánh giá Tập Test & Độ bền Không dấu Tiếng Việt ")
+                st.image(str(fig_vi_test), caption="Kết quả Đánh giá Tập Test & Độ bền Không dấu Tiếng Việt")
 
     st.divider()
     st.caption(
-        "⚠️ **Cảnh báo cố định:** *Tiếng Việt không dấu hoặc quá ngắn có thể bị nhận diện sai ngôn ngữ và dự đoán kém chính xác. "
+        "⚠️ **Cảnh báo cố định:** *Văn bản quá ngắn (<3 từ) có thể không xác định được ngôn ngữ. "
+        "Tiếng Việt không dấu từ 3 từ trở lên được nhận diện tự động. "
         "Mô hình có thể sai; chỉ hỗ trợ sàng lọc sơ bộ, cần con người kiểm tra lại.*"
     )
 

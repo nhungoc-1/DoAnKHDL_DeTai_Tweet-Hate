@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ thống Phát hiện Tweet & Bình luận Phản cảm Đa ngôn ngữ (EN / VI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --heading: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --success: #15803d;
+      --border: #e2e8f0;
+      --font-sans: "Be Vietnam Pro", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+      letter-spacing: 0.005em;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 2.2rem 0 1.8rem;
+    }
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.55rem;
+    }
+    header p { color: #e2e8f0; font-size: 1rem; line-height: 1.65; max-width: 940px; }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-top: 1.15rem;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+    }
+    .status-ready { background: rgba(22, 163, 74, 0.28); border: 1px solid rgba(134, 239, 172, 0.55); color: #f0fdf4; }
+    .status-err { background: rgba(220, 38, 38, 0.3); color: #fee2e2; }
+    .header-links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .hlink {
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.48rem 0.95rem;
+      border-radius: 0.5rem;
+      background: #f59e0b;
+      color: #111827;
+    }
+    .hlink.secondary {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    main { padding: 1.6rem 0 3.2rem; }
+    .info-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 0.75rem;
+      padding: 1.05rem 1.25rem;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 1.35rem;
+    }
+    .info-banner ul { padding-left: 1.35rem; margin-top: 0.4rem; }
+    .info-banner li { margin-bottom: 0.25rem; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1.35rem;
+    }
+    .tab-btn {
+      font-family: var(--font-sans);
+      background: transparent;
+      border: none;
+      padding: 0.8rem 1.2rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+    .tab-btn:hover { color: var(--primary); }
+    .tab-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+      border-bottom-color: var(--primary);
+      background: #fff;
+      border-radius: 0.55rem 0.55rem 0 0;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 1.55rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      margin-bottom: 1.35rem;
+    }
+    h2 { font-size: 1.32rem; font-weight: 700; color: var(--heading); line-height: 1.4; margin-bottom: 0.5rem; }
+    h3 { font-size: 1.12rem; font-weight: 700; color: var(--heading); line-height: 1.45; margin-bottom: 0.55rem; }
+    h4 { font-weight: 600; color: var(--heading); line-height: 1.45; }
+    .caption { font-size: 0.94rem; color: var(--muted); margin-bottom: 1rem; }
+
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+    }
+    .sample-btn {
+      font-family: var(--font-sans);
+      text-align: left;
+      padding: 0.68rem 0.95rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.55rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      line-height: 1.5;
+      color: #1e293b;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .sample-btn:hover { background: #eff6ff; border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 0.95rem;
+      font-size: 0.96rem;
+    }
+    .radio-row label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: 600; }
+
+    textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.6rem;
+      padding: 0.85rem 1rem;
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: var(--heading);
+      resize: vertical;
+      margin-bottom: 0.95rem;
+    }
+    textarea:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+
+    .btn {
+      font-family: var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.7rem 1.3rem;
+      border-radius: 0.55rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .res-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 1.4rem;
+      margin-top: 1.25rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 820px) { .res-grid { grid-template-columns: 1fr; } }
+
+    .meta-line { font-size: 0.95rem; line-height: 1.7; margin-bottom: 0.85rem; color: #334155; }
+    .alert { padding: 1rem 1.15rem; border-radius: 0.65rem; margin-bottom: 0.95rem; font-size: 0.96rem; line-height: 1.68; }
+    .alert-danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .res-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 0.4rem; }
+
+    .prog-label { font-size: 0.93rem; margin-bottom: 0.4rem; }
+    .prog-wrap {
+      position: relative;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: visible;
+      margin-bottom: 0.9rem;
+    }
+    .prog-bar { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .prog-danger { background: #ef4444; }
+    .prog-safe { background: #22c55e; }
+    .prog-marker {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 3px;
+      background: #0f172a;
+      border-radius: 2px;
+    }
+    .clean-preview { font-size: 0.94rem; color: #334155; word-break: break-word; line-height: 1.65; }
+    code {
+      font-family: var(--font-mono);
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 0.14rem 0.42rem;
+      border-radius: 0.32rem;
+      font-size: 0.88em;
+    }
+
+    .term-list { list-style: none; display: flex; flex-direction: column; gap: 0.48rem; }
+    .term-list li {
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+    .term-pos { background: #fef2f2; color: #b91c1c; border-left: 3px solid #ef4444; }
+    .term-neg { background: #f0fdf4; color: #15803d; border-left: 3px solid #22c55e; }
+    .muted-box { background: #f8fafc; border: 1px solid var(--border); padding: 0.9rem 1rem; border-radius: 0.55rem; color: #334155; font-size: 0.95rem; line-height: 1.68; }
+
+    .kpi-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+    .kpi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin: 0.85rem 0; }
+    .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 0.65rem; padding: 0.85rem; text-align: center; }
+    .kpi .val { font-family: var(--font-mono); font-size: 1.38rem; font-weight: 700; color: var(--primary); }
+    .kpi .lbl { font-size: 0.85rem; font-weight: 500; color: var(--muted); margin-top: 0.15rem; }
+
+    .table-scroll { overflow-x: auto; overflow-y: auto; max-height: 380px; border: 1px solid var(--border); border-radius: 0.6rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.93rem; line-height: 1.55; }
+    th, td { padding: 0.68rem 0.78rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { position: sticky; top: 0; background: #f1f5f9; font-weight: 700; color: #1e293b; }
+    .tbl-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .badge-pos { background: #fee2e2; color: #991b1b; }
+    .badge-neg { background: #dcfce7; color: #166534; }
+    .badge-na { background: #e2e8f0; color: #475569; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.35rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 1rem; }
+    .fig-img { width: 100%; height: auto; border-radius: 0.55rem; border: 1px solid var(--border); margin-top: 0.75rem; }
+    .doc-links { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.85rem; }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem 2.2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>🛡️ Hệ thống Phân loại Văn bản Phản cảm Đa ngôn ngữ (English &amp; Tiếng Việt)</h1>
+    <p>
+      <strong>1. Twitter Sentimental Analysis:</strong> Gắn nhãn các đoạn tweet phân biệt chủng tộc, phân biệt giới tính (<em>English</em>)
+      &amp; Mở rộng phát hiện ngôn từ thù ghét / xúc phạm Mạng xã hội (<em>Tiếng Việt — ViHSD, hỗ trợ cả có dấu &amp; không dấu</em>).
+    </p>
+    <div class="top-bar">
+      <span id="model-status" class="status-pill">⏳ Đang nạp trọng số 2 mô hình tối ưu...</span>
+      <div class="header-links">
+        <a class="hlink" href="https://colab.research.google.com/github/nhungoc-1/DoAnKHDL_DeTai_Tweet-Hate/blob/main/notebooks/BAO_CAO_DO_AN_TWEET_HATE_CLASSIFICATION.ipynb" target="_blank" rel="noopener">
+          🚀 Mở Notebook trên Google Colab
+        </a>
+        <a class="hlink secondary" href="https://github.com/nhungoc-1/DoAnKHDL_DeTai_Tweet-Hate" target="_blank" rel="noopener">
+          💻 Mã nguồn GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="info-banner">
+    <strong>ℹ️ Lưu ý định nghĩa nhãn &amp; nhận diện ngôn ngữ:</strong>
+    <ul>
+      <li><strong>English Model (<code>models/best_model.joblib</code> — Linear SVM Calibrated):</strong> Nhãn <code>1</code> = <em>Racist / Sexist Hate Speech</em> (Ngưỡng tối ưu <code>0.315</code>).</li>
+      <li><strong>Vietnamese Model (<code>models/vi/best_vi_bin_a.joblib</code> — Logistic Regression word+char):</strong> Nhãn <code>1</code> = <em>Ngôn từ thù ghét / xúc phạm cá nhân hoặc nhóm</em> theo chuẩn <strong>ViHSD — Luu et al., 2021</strong> (Ngưỡng tối ưu <code>0.645</code>).</li>
+      <li>✅ <strong>Tiếng Việt không dấu (từ 3 từ trở lên)</strong> được nhận diện tự động và khôi phục cụm từ sang mô hình Tiếng Việt; chỉ cần chọn ngôn ngữ thủ công khi câu quá ngắn (&lt;3 từ).</li>
+    </ul>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-target="tab-single" type="button">🔍 Tab 1: Phân loại 1 Câu (EN / VI)</button>
+    <button class="tab-btn" data-target="tab-batch" type="button">📂 Tab 2: Phân loại Hàng loạt (CSV)</button>
+    <button class="tab-btn" data-target="tab-stats" type="button">📊 Tab 3: Thống kê &amp; Hồ sơ 2 Mô hình</button>
+    <button class="tab-btn" data-target="tab-docs" type="button">📑 Tab 4: Đề bài (Câu 1–4) &amp; Báo cáo</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <section id="tab-single" class="tab-pane active">
+    <div class="card">
+      <h2>Phân tích &amp; Giải thích từng đoạn Tweet / Bình luận (Tự động nhận diện EN / VI)</h2>
+      <p class="caption">Bấm chọn nhanh 1 trong 6 câu mẫu kiểm thử (2 câu Anh, 2 câu Việt có dấu, 1 câu Việt không dấu, 1 câu quá ngắn):</p>
+
+      <div id="example-buttons" class="sample-grid"></div>
+
+      <div class="radio-row">
+        <span>Ngôn ngữ (Chế độ chọn tay luôn ghi đè nhận diện tự động):</span>
+        <label><input type="radio" name="lang-mode" value="auto" checked /> Tự động</label>
+        <label><input type="radio" name="lang-mode" value="en" /> English</label>
+        <label><input type="radio" name="lang-mode" value="vi" /> Tiếng Việt</label>
+      </div>
+
+      <label for="single-input" style="font-size:0.9rem; font-weight:600; display:block; margin-bottom:0.35rem;">
+        Nội dung Tweet / Bình luận cần kiểm tra (Tối đa 1,000 ký tự):
+      </label>
+      <textarea id="single-input" rows="4" maxlength="1000" placeholder="Nhập đoạn tweet tiếng Anh hoặc bình luận tiếng Việt (có dấu / không dấu)..."></textarea>
+
+      <button id="analyze-btn" class="btn btn-primary" type="button">🚀 Phân tích Nội dung</button>
+
+      <div id="single-result"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="tab-batch" class="tab-pane">
+    <div class="card">
+      <h2>Phân loại Hàng loạt từ File CSV Đa ngôn ngữ (Tối đa 20,000 dòng)</h2>
+      <p class="caption">
+        Tải lên file <code>.csv</code> có cột <code>text</code> (hoặc <code>tweet</code> / <code>free_text</code> / <code>clean_text</code>),
+        hoặc bấm chạy thử ngay 100 mẫu thực tế có sẵn bên dưới:
+      </p>
+
+      <div class="radio-row">
+        <span>Chế độ ngôn ngữ cho File CSV:</span>
+        <label><input type="radio" name="batch-lang-mode" value="auto" checked /> Tự động</label>
+        <label><input type="radio" name="batch-lang-mode" value="en" /> English</label>
+        <label><input type="radio" name="batch-lang-mode" value="vi" /> Tiếng Việt</label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.7rem; align-items:center; margin-bottom:1rem;">
+        <input id="csv-file-input" type="file" accept=".csv" style="font-size:0.9rem;" />
+        <button id="btn-sample-en" class="btn btn-secondary" type="button">📋 Chạy thử 100 mẫu Thực tế Tiếng Anh</button>
+        <button id="btn-sample-vi" class="btn btn-secondary" type="button">🇻🇳 Chạy thử 100 mẫu Thực tế Tiếng Việt</button>
+      </div>
+
+      <div id="batch-result">
+        <div class="muted-box">Chọn file <code>.csv</code> từ máy tính hoặc bấm một trong hai nút chạy thử 100 mẫu thực tế ở trên để xem kết quả.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="tab-stats" class="tab-pane">
+    <div class="grid-2">
+      <div class="card">
+        <h3>🇬🇧 Mô hình 1: Tiếng Anh (Racist / Sexist Tweet Detection)</h3>
+        <div class="kpi-3">
+          <div class="kpi"><div class="val">0.6266</div><div class="lbl">EN Test F1 (Lớp 1)</div></div>
+          <div class="kpi"><div class="val">0.6651</div><div class="lbl">EN Test PR-AUC</div></div>
+          <div class="kpi"><div class="val">0.315</div><div class="lbl">EN Threshold</div></div>
+        </div>
+        <p style="font-size:0.9rem; margin-bottom:0.6rem;">
+          • <strong>Mô hình chốt:</strong> <code>Linear SVM (Calibrated)</code> | <strong>Test ROC-AUC:</strong> <code>0.9345</code> | <strong>Accuracy:</strong> <code>95.18%</code><br/>
+          • <strong>Định nghĩa nhãn:</strong> Phân biệt chủng tộc / giới tính (<code>0/1</code>).
+        </p>
+        <h4 style="font-size:0.92rem; margin:0.6rem 0 0.35rem;">Bảng so sánh các mô hình Tiếng Anh (Validation):</h4>
+        <div id="stats-en-table"></div>
+        <img class="fig-img" src="https://raw.githubusercontent.com/nhungoc-1/DoAnKHDL_DeTai_Tweet-Hate/main/reports/figures/P8_test_evaluation.png" alt="Kết quả Test Tiếng Anh" />
+      </div>
+
+      <div class="card">
+        <h3>🇻🇳 Mô hình 2: Tiếng Việt (ViHSD Hate / Offensive Speech)</h3>
+        <div class="kpi-3">
+          <div class="kpi"><div class="val">0.6604</div><div class="lbl">VI Test F1 (bin_A)</div></div>
+          <div class="kpi"><div class="val">0.7218</div><div class="lbl">VI Test PR-AUC</div></div>
+          <div class="kpi"><div class="val">0.6532</div><div class="lbl">multi3 Macro-F1</div></div>
+        </div>
+        <p style="font-size:0.9rem; margin-bottom:0.6rem;">
+          • <strong>Mô hình chốt:</strong> <code>Logistic Regression (word+char)</code> | <strong>Threshold:</strong> <code>0.645</code> | <strong>ROC-AUC:</strong> <code>0.9399</code><br/>
+          • <strong>Độ bền Tiếng Việt không dấu:</strong> Test F1 = <code>0.6157</code> | <strong>Thực tế bin_A:</strong> F1 = <code>0.8103</code>.
+        </p>
+        <h4 style="font-size:0.92rem; margin:0.6rem 0 0.35rem;">Bảng so sánh các mô hình Tiếng Việt (Dev — bin_A, bin_B, multi3):</h4>
+        <div id="stats-vi-table"></div>
+        <img class="fig-img" src="https://raw.githubusercontent.com/nhungoc-1/DoAnKHDL_DeTai_Tweet-Hate/main/reports/figures/V5_test_and_robustness.png" alt="Kết quả Test & Không dấu Tiếng Việt" />
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="tab-docs" class="tab-pane">
+    <div class="card">
+      <h2>1. Twitter Sentimental Analysis — Đề bài &amp; Thang điểm (10,0 điểm)</h2>
+      <div class="grid-4" style="margin-top:0.85rem;">
+        <div class="muted-box">
+          <strong>Câu 1 (2,0 điểm): Thu thập &amp; phân tích dữ liệu</strong><br/>
+          • Phân tích bộ dữ liệu được giao (<code>Twitter_Data.csv</code>: 162,980 dòng) &amp; bộ Hate Speech (31,962 tweet) (1đ)<br/>
+          • Thống kê mô tả &amp; truy vấn SQLite 4 kịch bản (1đ)
+        </div>
+        <div class="muted-box">
+          <strong>Câu 2 (3,0 điểm): Thiết kế mô hình học máy</strong><br/>
+          • Làm sạch dữ liệu &amp; nạp Colab/Python (1đ)<br/>
+          • Chuẩn hóa TF-IDF &amp; đối sánh 5 phương pháp cân bằng dữ liệu (0,5đ)<br/>
+          • Xây dựng tập train/val/test cố định &amp; tiêu chí đánh giá (1,5đ)
+        </div>
+        <div class="muted-box">
+          <strong>Câu 3 (3,0 điểm): So sánh &amp; lựa chọn mô hình</strong><br/>
+          • So sánh 9 mô hình cổ điển + DistilBERT (1,5đ)<br/>
+          • Tối ưu tham số &amp; ngưỡng quyết định trên Validation (0,5đ)<br/>
+          • Chạy thử mô hình trong thực tế (300 mẫu EN + 210 mẫu VI) (1,5đ)
+        </div>
+        <div class="muted-box">
+          <strong>Câu 4 (2,0 điểm): Ứng dụng &amp; Báo cáo</strong><br/>
+          • Thiết kế giao diện ứng dụng Web đa ngôn ngữ EN/VI (1,0đ)<br/>
+          • Trình bày báo cáo, Slide &amp; trả lời câu hỏi phản biện (1,0đ)
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.35rem;">Tài liệu Báo cáo, Slide &amp; Notebook Google Colab</h3>
+      <div class="doc-links">
+        <a class="btn btn-primary" href="https://colab.research.google.com/github/nhungoc-1/DoAnKHDL_DeTai_Tweet-Hate/blob/main/notebooks/BAO_CAO_DO_AN_TWEET_HATE_CLASSIFICATION.ipynb" target="_blank" rel="noopener">🚀 Chạy Notebook Báo cáo trên Google Colab</a>
+        <a class="btn btn-secondary" href="https://github.com/nhungoc-1/DoAnKHDL_DeTai_Tweet-Hate/raw/main/reports/report.pdf" target="_blank" rel="noopener">📄 Báo cáo Toàn văn (.PDF)</a>
+        <a class="btn btn-secondary" href="https://github.com/nhungoc-1/DoAnKHDL_DeTai_Tweet-Hate/raw/main/reports/report.docx" target="_blank" rel="noopener">📝 Báo cáo Toàn văn (.DOCX)</a>
+        <a class="btn btn-secondary" href="https://github.com/nhungoc-1/DoAnKHDL_DeTai_Tweet-Hate/raw/main/reports/slides.pdf" target="_blank" rel="noopener">📊 Slide Thuyết trình (.PDF)</a>
+        <a class="btn btn-secondary" href="https://github.com/nhungoc-1/DoAnKHDL_DeTai_Tweet-Hate/raw/main/reports/slides.pptx" target="_blank" rel="noopener">🎞️ Slide Thuyết trình (.PPTX)</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    ⚠️ <strong>Cảnh báo cố định:</strong> <em>Văn bản quá ngắn (&lt;3 từ) có thể không xác định được ngôn ngữ tự động. Tiếng Việt không dấu từ 3 từ trở lên được nhận diện tự động. Mô hình chỉ hỗ trợ sàng lọc sơ bộ, cần con người kiểm tra lại.</em>
+  </div>
+</footer>
+
+<script src="./app.js"></script>
+</body>
+</html>

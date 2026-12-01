@@ -61,6 +61,7 @@ DoAnKHDL_DeTai_Tweet-Hate/
 ├─ src/                           # Mã nguồn mô-đun hóa (utils, data_io, clean, features, models, evaluate, threshold, predict, transformer)
 ├─ notebooks/                     # Các Jupyter Notebooks báo cáo & thực nghiệm đã chạy sẵn output
 ├─ app/app.py                     # Ứng dụng Web Streamlit 3 Tab tiếng Việt
+├─ docs/                          # Ứng dụng Web tĩnh client-side EN/VI chạy trực tiếp trên GitHub Pages
 ├─ models/                        # Mô hình chốt (best_model.joblib, threshold.json, model_card.json)
 ├─ reports/                       # Toàn bộ báo cáo (report.docx/pdf, slides.pptx/pdf, qa_bank.md, speaker_script.md, demo_script.md, cheat_sheet.md, facts.json, figures/, tables/)
 └─ tests/                         # Bộ 17 unit tests tự động (test_clean.py, test_leakage.py, test_predict.py)
@@ -149,9 +150,9 @@ Bên cạnh bài toán tiếng Anh, dự án mở rộng toàn diện sang **Ti�
 - **Khác biệt định nghĩa nhãn:** Bản tiếng Anh phát hiện *racist/sexist*; bản tiếng Việt phát hiện **ngôn từ thù ghét / xúc phạm cá nhân hoặc nhóm nói chung** (`CLEAN / OFFENSIVE / HATE`).
 - **Quy mô & Chia tập chuẩn:** **33,400 bình luận** (`24,048 train / 2,672 dev / 6,680 test`; `CLEAN = 27,624 [82.71%]`, `HATE = 3,514 [10.52%]`, `OFFENSIVE = 2,262 [6.77%]`).
 - **Kết quả Tập Test chuẩn ViHSD :**
-  - Bài toán chính **`bin_A` (HATE vs CLEAN, bỏ OFFENSIVE):** **Test F1 = `0.6658`** (95% CI: `[0.6379, 0.6912]`, PR-AUC = **`0.7198`**, ROC-AUC = **`0.9372`**).
-  - Bài toán **`bin_B` (OFFENSIVE+HATE vs CLEAN):** **Test F1 = `0.6855`** (PR-AUC = **`0.7530`**).
-  - Bài toán 3 lớp **`multi3` (CLEAN / OFFENSIVE / HATE):** **Test Macro-F1 = `0.6481`**, Accuracy = **`84.31%`** (khớp mốc baseline công bố quốc tế `0.60 – 0.66`).
-- **Kiểm tra Độ bền (Robustness):** Bản gốc F1 = **`0.6658`** $\rightarrow$ Thêm Teencode (có chuẩn hóa) F1 = **`0.6204`** $\rightarrow$ Bỏ dấu hoàn toàn (`strip_accents`) F1 = **`0.5102`** (giảm `-0.1556`).
-- **Kiểm thử Thực tế Tiếng Việt ($N = 210$ mẫu, 3 nguồn):** Đồng thuận 2 người gắn nhãn đạt **`92.86%`**, **Cohen's Kappa 3 lớp $\kappa = 0.8743$** (Weighted $\kappa = 0.9538$), **Real-World `bin_A` F1 = `0.8034`**.
+  - Bài toán chính **`bin_A` (HATE vs CLEAN, bỏ OFFENSIVE):** **Test F1 = `0.6604`** (95% CI: `[0.6329, 0.6862]`, PR-AUC = **`0.7218`**, ROC-AUC = **`0.9399`**).
+  - Bài toán **`bin_B` (OFFENSIVE+HATE vs CLEAN):** **Test F1 = `0.6952`** (PR-AUC = **`0.7564`**).
+  - Bài toán 3 lớp **`multi3` (CLEAN / OFFENSIVE / HATE):** **Test Macro-F1 = `0.6532`**, Accuracy = **`84.64%`** (khớp mốc baseline công bố quốc tế `0.60 – 0.66`).
+- **Kiểm tra Độ bền (Robustness):** Bản gốc F1 = **`0.6604`** $\rightarrow$ Thêm Teencode (có chuẩn hóa) F1 = **`0.6074`** $\rightarrow$ Bỏ dấu hoàn toàn (`strip_accents`) F1 = **`0.6157`** (giảm `-0.0447`).
+- **Kiểm thử Thực tế Tiếng Việt ($N = 210$ mẫu, 3 nguồn):** Đồng thuận 2 người gắn nhãn đạt **`92.86%`**, **Cohen's Kappa 3 lớp $\kappa = 0.8743$** (Weighted $\kappa = 0.9538$), **Real-World `bin_A` F1 = `0.8103`**.
 - **Notebooks Tiếng Việt:** `notebooks/vi_01_data_eda.ipynb` $\rightarrow$ `notebooks/vi_05_realworld.ipynb`.
